@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -13,16 +14,16 @@ pipeline {
         }
 
         stage('Vérification Maven') {
-    steps {
-        sh 'mvn -B clean verify'
-    }
+            steps {
+                sh 'mvn -B clean verify'
+            }
 
-    post {
-        always {
-            junit 'target/surefire-reports/TEST-*.xml'
+            post {
+                always {
+                    junit 'target/surefire-reports/TEST-*.xml'
+                }
+            }
         }
     }
 }
-        }
-    }
-}
+
