@@ -21,4 +21,5 @@ public record Reservation(long id, String materiel, String demandeur,
             && debut.isBefore(autre.fin())
             && autre.debut().isBefore(fin);
     }
+    
 }
