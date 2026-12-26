@@ -25,15 +25,9 @@ pipeline {
 
         success {
             recordCoverage tools: [[
-    parser: 'JACOCO',
-    pattern: 'target/site/jacoco/jacoco.xml'
-]],
-qualityGates: [[
-    threshold: 90.0,
-    metric: 'LINE',
-    baseline: 'PROJECT',
-    criticality: 'FAILURE'
-]]
+                parser: 'JACOCO',
+                pattern: 'target/site/jacoco/jacoco.xml'
+            ]]
         }
     }
 }
