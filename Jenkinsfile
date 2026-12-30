@@ -31,6 +31,36 @@ pipeline {
         }
     }
 }
+stage('Analyse SonarQube') {
+            steps {
+                sh '''
+                    test -d target/classes
+                    test -f target/site/jacoco/jacoco.xml
+                '''
+
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        mvn -B sonar:sonar \
+                        -Dsonar.projectKey=jenkins-tp \
+                        -Dsonar.java.binaries=target/classes \
+                        -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+        stage('Livraison (démo)') {
+            steps {
+                echo 'Quality Gate validé : livraison autorisée !'
+            }
+        }
     }
 }
 
