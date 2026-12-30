@@ -7,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -14,40 +15,44 @@ pipeline {
         }
 
         stage('Vérification Maven') {
-    steps {
-        sh 'mvn -B clean verify'
-    }
-
-    post {
-        always {
-            junit 'target/surefire-reports/TEST-*.xml'
-        }
-
-        success {
-            recordCoverage tools: [[
-                parser: 'JACOCO',
-                pattern: 'target/site/jacoco/jacoco.xml'
-            ]]
-        }
-    }
-}
-stage('Analyse SonarQube') {
             steps {
-                sh '''
-                    test -d target/classes
-                    test -f target/site/jacoco/jacoco.xml
-                '''
+                sh 'mvn -B clean verify'
+            }
 
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                        mvn -B sonar:sonar \
-                        -Dsonar.projectKey=jenkins-tp \
-                        -Dsonar.java.binaries=target/classes \
-                        -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-                    '''
+            post {
+                always {
+                    junit 'target/surefire-reports/TEST-*.xml'
+                }
+
+                success {
+                    recordCoverage(
+                        tools: [[
+                            parser: 'JACOCO',
+                            pattern: 'target/site/jacoco/jacoco.xml'
+                        ]],
+                        qualityGates: []
+                    )
                 }
             }
         }
+
+        stage('Analyse SonarQube') {
+    steps {
+        sh '''
+            test -d target/classes
+            test -f target/site/jacoco/jacoco.xml
+        '''
+
+        withSonarQubeEnv('SonarQube') {
+            sh '''
+                mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar \
+                -Dsonar.projectKey=jenkins-tp \
+                -Dsonar.java.binaries=target/classes \
+                -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+            '''
+        }
+    }
+}
 
         stage('Quality Gate') {
             steps {
@@ -56,11 +61,11 @@ stage('Analyse SonarQube') {
                 }
             }
         }
-        stage('Livraison (démo)') {
+
+        stage('Livraison ') {
             steps {
                 echo 'Quality Gate validé : livraison autorisée !'
             }
         }
     }
 }
-
