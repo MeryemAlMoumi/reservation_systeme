@@ -75,10 +75,9 @@ pipeline {
     agent any
 
     options {
-        skipDefaultCheckout()
-        timestamps()
-        disableConcurrentBuilds()
-    }
+    skipDefaultCheckout()
+    disableConcurrentBuilds()
+}
 
     environment {
         JDK17_IMAGE = 'maven:3.10.3-eclipse-temurin-17-noble'
