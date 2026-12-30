@@ -7,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -14,24 +15,28 @@ pipeline {
         }
 
         stage('Vérification Maven') {
-    steps {
-        sh 'mvn -B clean verify'
-    }
+            steps {
+                sh 'mvn -B clean verify'
+            }
 
-    post {
-        always {
-            junit 'target/surefire-reports/TEST-*.xml'
+            post {
+                always {
+                    junit 'target/surefire-reports/TEST-*.xml'
+                }
+
+                success {
+                    recordCoverage(
+                        tools: [[
+                            parser: 'JACOCO',
+                            pattern: 'target/site/jacoco/jacoco.xml'
+                        ]],
+                        qualityGates: []
+                    )
+                }
+            }
         }
 
-        success {
-            recordCoverage tools: [[
-                parser: 'JACOCO',
-                pattern: 'target/site/jacoco/jacoco.xml'
-            ]]
-        }
-    }
-}
-stage('Analyse SonarQube') {
+        stage('Analyse SonarQube') {
             steps {
                 sh '''
                     test -d target/classes
@@ -41,7 +46,7 @@ stage('Analyse SonarQube') {
                 withSonarQubeEnv('SonarQube') {
                     sh '''
                         mvn -B sonar:sonar \
-                        -Dsonar.projectKey=jenkins-tp \
+                        -Dsonar.projectKey=reservation_systeme \
                         -Dsonar.java.binaries=target/classes \
                         -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
                     '''
@@ -56,11 +61,11 @@ stage('Analyse SonarQube') {
                 }
             }
         }
-        stage('Livraison (démo)') {
+
+        stage('Livraison ') {
             steps {
                 echo 'Quality Gate validé : livraison autorisée !'
             }
         }
     }
 }
-
