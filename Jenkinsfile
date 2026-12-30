@@ -108,7 +108,7 @@ pipeline {
             }
 
             steps {
-                timeout(time: 30, unit: 'MINUTES') {
+                timeout(time: 5, unit: 'MINUTES') {
                     input(
                         message: 'Autorisez-vous la livraison du JAR ?',
                         ok: 'Approuver',
