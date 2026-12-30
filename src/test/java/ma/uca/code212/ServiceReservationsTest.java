@@ -1,6 +1,8 @@
 package ma.uca.code212;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -89,4 +91,72 @@ void listeParMaterielPeutEtreVide() {
         service.listerParMateriel("3D-01").isEmpty()
     );
 }
+
+@Test
+void listeParDemandeurRetourneLesReservationsCorrespondantes() {
+    var reservationA = service.reserver(
+        "CAM-01", "Equipe A", debut, debut.plusHours(1)
+    );
+
+    service.reserver(
+        "VR-01", "Equipe B", debut, debut.plusHours(1)
+    );
+
+    var reservationB = service.reserver(
+        "3D-01", "Equipe A", debut.plusHours(2), debut.plusHours(3)
+    );
+
+    assertEquals(
+        List.of(reservationA, reservationB),
+        service.listerParDemandeur("Equipe A")
+    );
+}
+
+@Test
+void listeParDemandeurIgnoreLesMajusculesEtMinuscules() {
+    var reservation = service.reserver(
+        "CAM-01", "Equipe A", debut, debut.plusHours(1)
+    );
+
+    assertEquals(
+        List.of(reservation),
+        service.listerParDemandeur("eQuIpE a")
+    );
+}
+
+@Test
+void listeParDemandeurSupprimeLesEspaces() {
+    var reservation = service.reserver(
+        "CAM-01", "Equipe A", debut, debut.plusHours(1)
+    );
+
+    assertEquals(
+        List.of(reservation),
+        service.listerParDemandeur("  Equipe A  ")
+    );
+}
+
+@Test
+void listeParDemandeurRefuseNull() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> service.listerParDemandeur(null)
+    );
+}
+
+@Test
+void listeParDemandeurRefuseUneChaineVide() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> service.listerParDemandeur("   ")
+    );
+}
+
+@Test
+void listeParDemandeurRetourneUneListeVideSiAbsent() {
+    assertTrue(
+        service.listerParDemandeur("Equipe inconnue").isEmpty()
+    );
+}
+
 }
