@@ -44,4 +44,29 @@ public final class ServiceReservations {
             .filter(r -> r.materiel().equals(code))
             .toList();
 }
+//methode  sans test
+
+public synchronized List<Reservation> listerParDemandeur(String demandeur) {
+
+    if (demandeur == null) {
+        throw new IllegalArgumentException("Demandeur obligatoire");
+    }
+
+    String nom = demandeur.trim();
+
+    if (nom.isEmpty()) {
+        throw new IllegalArgumentException("Demandeur vide");
+    }
+
+    List<Reservation> resultat = new ArrayList<>();
+
+    for (Reservation reservation : reservations) {
+        if (reservation.demandeur().equalsIgnoreCase(nom)) {
+            resultat.add(reservation);
+        }
+    }
+
+    return List.copyOf(resultat);
+}
+
 }
