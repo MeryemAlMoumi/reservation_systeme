@@ -45,7 +45,7 @@ pipeline {
 
                 withSonarQubeEnv('SonarQube') {
                     sh '''
-                        mvn -B sonar:sonar \
+                        mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar \
                         -Dsonar.projectKey=reservation_systeme \
                         -Dsonar.java.binaries=target/classes \
                         -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
